@@ -1,0 +1,54 @@
+{
+  "versi_dataset": "v3",
+  "dataset": {
+    "sumber": "Sintetis dari Mendeley Data (Batik 5 motif) + foto COCO sebagai latar & negatif",
+    "jumlah_kelas": 5,
+    "kelas": [
+      "Kawung",
+      "Megamendung",
+      "Parang",
+      "Sekarjagad",
+      "Truntum"
+    ],
+    "jumlah_gambar": {
+      "train": 2400,
+      "valid": 450,
+      "test": 450
+    }
+  },
+  "models": [
+    {
+      "nama": "YOLOv8n",
+      "map50": 0.9486,
+      "map50_95": 0.9467,
+      "precision": 0.9392,
+      "recall": 0.8946,
+      "inference_ms": 4.44,
+      "params_m": 3.14,
+      "per_class_map50": {
+        "Kawung": 0.9489,
+        "Megamendung": 0.9863,
+        "Parang": 0.9814,
+        "Sekarjagad": 0.9014,
+        "Truntum": 0.9251
+      }
+    },
+    {
+      "nama": "YOLO11n",
+      "map50": 0.9463,
+      "map50_95": 0.9429,
+      "precision": 0.9028,
+      "recall": 0.8948,
+      "inference_ms": 4.33,
+      "params_m": 2.61,
+      "per_class_map50": {
+        "Kawung": 0.9441,
+        "Megamendung": 0.9661,
+        "Parang": 0.9704,
+        "Sekarjagad": 0.8988,
+        "Truntum": 0.9523
+      }
+    }
+  ],
+  "best_model": "YOLO11n"
+}

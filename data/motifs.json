@@ -1,0 +1,37 @@
+{
+  "Kawung": {
+    "nama": "Kawung",
+    "asal": "Yogyakarta dan Surakarta, Jawa Tengah",
+    "makna": "Pola empat bulatan lonjong yang tersusun simetris, sering dikaitkan dengan buah aren (kolang-kaling) atau bunga teratai. Melambangkan kesucian, keadilan, dan harapan agar pemakainya bermanfaat bagi sesama. Dahulu motif ini lekat dengan lingkungan keraton.",
+    "dipakai_untuk": "Busana resmi dan upacara adat",
+    "contoh_gambar": "img/galeri/kawung.jpg"
+  },
+  "Megamendung": {
+    "nama": "Megamendung",
+    "asal": "Cirebon, Jawa Barat",
+    "makna": "Motif awan berlapis dengan gradasi warna yang dipengaruhi seni Tiongkok yang masuk melalui pelabuhan Cirebon. Awan pembawa hujan melambangkan kesejukan dan kesabaran, yaitu harapan agar pemakainya mampu meredam amarah.",
+    "dipakai_untuk": "Busana sehari-hari, busana resmi, dan cendera mata khas Cirebon",
+    "contoh_gambar": "img/galeri/megamendung.jpg"
+  },
+  "Parang": {
+    "nama": "Parang",
+    "asal": "Yogyakarta dan Surakarta, Jawa Tengah",
+    "makna": "Pola diagonal menyerupai huruf S yang saling menjalin tanpa putus, seperti ombak yang terus bergerak. Melambangkan semangat pantang menyerah dan kesinambungan perjuangan. Termasuk motif larangan yang dahulu hanya boleh dipakai kalangan keraton.",
+    "dipakai_untuk": "Busana resmi dan acara adat keraton",
+    "contoh_gambar": "img/galeri/parang.jpg"
+  },
+  "Sekarjagad": {
+    "nama": "Sekar Jagad",
+    "asal": "Yogyakarta dan Surakarta, Jawa Tengah",
+    "makna": "Berasal dari kata 'sekar' (bunga) dan 'jagad' (dunia); ada pula yang mengaitkannya dengan 'kar jagad' atau peta dunia. Bidang-bidang berisi motif berbeda melambangkan keindahan dalam keberagaman dan harapan akan kebahagiaan.",
+    "dipakai_untuk": "Acara pernikahan dan perayaan",
+    "contoh_gambar": "img/galeri/sekarjagad.jpg"
+  },
+  "Truntum": {
+    "nama": "Truntum",
+    "asal": "Surakarta, Jawa Tengah",
+    "makna": "Motif bunga-bunga kecil menyerupai bintang yang tersebar rapat. Menurut cerita, diciptakan oleh permaisuri Sunan Pakubuwana III dan melambangkan cinta yang tumbuh kembali (tumaruntum). Mengandung harapan agar kasih sayang terus bersemi.",
+    "dipakai_untuk": "Dikenakan orang tua pengantin pada upacara pernikahan",
+    "contoh_gambar": "img/galeri/truntum.jpg"
+  }
+}

@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Sistem desain BatikLens: katalog/laporan riset.
+   Garis tipis sebagai struktur, sudut kecil, satu warna aksen (sogan).
+   Warna kelas (merah, hijau, dst.) hanya untuk bbox & penanda motif. */
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { font-feature-settings: "ss01", "cv11"; }
+  ::selection { background: #EEDDCB; }
+  :focus-visible { outline: 2px solid #8B5A2B; outline-offset: 2px; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8; }
+
+  /* Tombol: persegi panjang, sudut kecil */
+  .btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-[15px] font-medium transition-colors
+           disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary { @apply btn bg-ink text-mori hover:bg-indigo-700; }
+  .btn-secondary { @apply btn border border-ink/15 bg-transparent text-ink hover:border-ink/40; }
+  .btn-sm { @apply h-9 px-3.5 text-sm; }
+  .link { @apply font-medium text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-ink; }
+
+  /* Tipografi */
+  .display { @apply font-serif text-[2.6rem] font-medium leading-[1.05] tracking-[-0.02em] text-ink sm:text-6xl lg:text-[4.25rem]; }
+  .h-page { @apply font-serif text-4xl font-medium leading-tight tracking-[-0.015em] text-ink md:text-5xl; }
+  .h-section { @apply font-serif text-[1.75rem] font-medium leading-tight tracking-[-0.01em] text-ink md:text-[2.1rem]; }
+  .lead { @apply text-[17px] leading-relaxed text-ink/65 md:text-lg; }
+  .label { @apply font-mono text-[11px] uppercase tracking-[0.08em] text-ink/50; }
+  .num { @apply font-mono tabular-nums; }
+
+  /* Struktur */
+  .rule { @apply border-t border-ink/10; }
+  .notice { @apply flex gap-3 border-l-2 py-1 pl-4 text-sm leading-relaxed; }
+  .notice-warn { @apply notice border-sogan-500 text-sogan-900; }
+  .notice-error { @apply notice border-red-600 text-red-800; }
+  .notice-info { @apply notice border-ink/30 text-ink/70; }
+}
