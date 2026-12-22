@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { results } from "@/lib/data";
 import "./globals.css";
 
 const serif = Newsreader({ subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--font-serif" });
@@ -10,7 +11,7 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variabl
 
 export const metadata: Metadata = {
   title: { default: "BatikLens", template: "%s · BatikLens" },
-  description: "BatikLens: deteksi motif batik dari foto dengan YOLO11n.",
+  description: `BatikLens: deteksi motif batik dari foto dengan ${results.best_model}.`,
 };
 
 export const viewport: Viewport = { themeColor: "#F7F5F0" };

@@ -1,7 +1,7 @@
 {
-  "versi_dataset": "v3",
+  "versi_dataset": "v4",
   "dataset": {
-    "sumber": "Sintetis dari Mendeley Data (Batik 5 motif) + foto COCO sebagai latar & negatif",
+    "sumber": "Sintetis dari Mendeley Data (Batik 5 motif) + foto COCO sebagai latar & negatif, termasuk motif pada benda (tas, baju, bantal, rok, selendang, dompet) dan baju batik yang dipakai orang",
     "jumlah_kelas": 5,
     "kelas": [
       "Kawung",
@@ -16,39 +16,80 @@
       "test": 450
     }
   },
+  "aturan_pemilihan": "params <= 5.0 M (dijalankan di peramban), lalu mAP50-95 tertinggi; selisih < 0,01 -> pilih yang lebih cepat",
   "models": [
     {
       "nama": "YOLOv8n",
-      "map50": 0.9486,
-      "map50_95": 0.9467,
-      "precision": 0.9392,
-      "recall": 0.8946,
-      "inference_ms": 4.44,
+      "map50": 0.9174,
+      "map50_95": 0.8772,
+      "precision": 0.8686,
+      "recall": 0.9047,
+      "inference_ms": 4.38,
       "params_m": 3.14,
+      "ukuran_mb": 6.5,
       "per_class_map50": {
-        "Kawung": 0.9489,
-        "Megamendung": 0.9863,
-        "Parang": 0.9814,
-        "Sekarjagad": 0.9014,
-        "Truntum": 0.9251
-      }
+        "Kawung": 0.9022,
+        "Megamendung": 0.9086,
+        "Parang": 0.9656,
+        "Sekarjagad": 0.867,
+        "Truntum": 0.9436
+      },
+      "per_mode_map50": {
+        "dipakai": 0.7777,
+        "produk": 0.9016,
+        "kolase": 0.9709,
+        "closeup": 0.9532
+      },
+      "negatif_terdeteksi": "3/90"
     },
     {
       "nama": "YOLO11n",
-      "map50": 0.9463,
-      "map50_95": 0.9429,
-      "precision": 0.9028,
-      "recall": 0.8948,
-      "inference_ms": 4.33,
+      "map50": 0.9138,
+      "map50_95": 0.8805,
+      "precision": 0.902,
+      "recall": 0.8583,
+      "inference_ms": 5.34,
       "params_m": 2.61,
+      "ukuran_mb": 5.5,
       "per_class_map50": {
-        "Kawung": 0.9441,
-        "Megamendung": 0.9661,
-        "Parang": 0.9704,
-        "Sekarjagad": 0.8988,
-        "Truntum": 0.9523
-      }
+        "Kawung": 0.8551,
+        "Megamendung": 0.9235,
+        "Parang": 0.9756,
+        "Sekarjagad": 0.869,
+        "Truntum": 0.9456
+      },
+      "per_mode_map50": {
+        "dipakai": 0.7483,
+        "produk": 0.9262,
+        "kolase": 0.9637,
+        "closeup": 0.9174
+      },
+      "negatif_terdeteksi": "8/90"
+    },
+    {
+      "nama": "RT-DETR-L",
+      "map50": 0.9415,
+      "map50_95": 0.9117,
+      "precision": 0.9196,
+      "recall": 0.8903,
+      "inference_ms": 31.62,
+      "params_m": 32.82,
+      "ukuran_mb": 66.2,
+      "per_class_map50": {
+        "Kawung": 0.9104,
+        "Megamendung": 0.9315,
+        "Parang": 0.9804,
+        "Sekarjagad": 0.9106,
+        "Truntum": 0.9747
+      },
+      "per_mode_map50": {
+        "dipakai": 0.8121,
+        "produk": 0.9497,
+        "kolase": 0.98,
+        "closeup": 0.9853
+      },
+      "negatif_terdeteksi": "10/90"
     }
   ],
-  "best_model": "YOLO11n"
+  "best_model": "YOLOv8n"
 }

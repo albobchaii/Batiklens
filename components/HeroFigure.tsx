@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { results } from "@/lib/data";
 
-// Perbandingan foto asli vs hasil deteksi model (output asli YOLO11n, bukan ilustrasi)
+// Perbandingan foto asli vs hasil deteksi model (output asli model terpilih via ONNX, bukan ilustrasi)
 export default function HeroFigure() {
   const [view, setView] = useState<"deteksi" | "asli">("deteksi");
 
@@ -14,13 +15,13 @@ export default function HeroFigure() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/img/hero-deteksi.jpg"
-          alt="Hasil deteksi: Truntum 97%, Parang 93%, Kawung 93%, Parang 90%"
+          alt="Hasil deteksi: Kawung 98%, Truntum 98%, Parang 98%, Parang 97%"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${view === "deteksi" ? "opacity-100" : "opacity-0"}`}
         />
       </div>
       <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <span className="text-[13px] text-ink/55">
-          Keluaran YOLO11n pada gambar uji <span className="num text-ink/70">test_00071</span> (dataset v3)
+          Keluaran {results.best_model} pada gambar uji <span className="num text-ink/70">test_00071</span> (dataset v3)
         </span>
         <div className="inline-flex rounded-md border border-ink/15 p-0.5 text-[13px]" role="group" aria-label="Tampilan gambar">
           {(["deteksi", "asli"] as const).map((v) => (

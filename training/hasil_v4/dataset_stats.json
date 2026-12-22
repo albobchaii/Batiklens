@@ -1,0 +1,56 @@
+{
+  "train": {
+    "gambar": 2400,
+    "gambar_negatif": 480,
+    "objek_per_kelas": {
+      "Kawung": 577,
+      "Megamendung": 577,
+      "Parang": 577,
+      "Sekarjagad": 577,
+      "Truntum": 576
+    },
+    "gambar_per_mode": {
+      "produk": 487,
+      "negatif": 480,
+      "dipakai": 473,
+      "kolase": 600,
+      "closeup": 360
+    }
+  },
+  "valid": {
+    "gambar": 450,
+    "gambar_negatif": 90,
+    "objek_per_kelas": {
+      "Kawung": 108,
+      "Megamendung": 108,
+      "Parang": 108,
+      "Sekarjagad": 109,
+      "Truntum": 109
+    },
+    "gambar_per_mode": {
+      "kolase": 112,
+      "negatif": 90,
+      "closeup": 68,
+      "dipakai": 88,
+      "produk": 92
+    }
+  },
+  "test": {
+    "gambar": 450,
+    "gambar_negatif": 90,
+    "objek_per_kelas": {
+      "Kawung": 106,
+      "Megamendung": 107,
+      "Parang": 107,
+      "Sekarjagad": 107,
+      "Truntum": 106
+    },
+    "gambar_per_mode": {
+      "dipakai": 90,
+      "kolase": 112,
+      "produk": 90,
+      "negatif": 90,
+      "closeup": 68
+    }
+  }
+}

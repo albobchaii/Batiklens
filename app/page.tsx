@@ -5,7 +5,7 @@ import { best, cards, fmtId, imgSrc, results } from "@/lib/data";
 
 const STEPS = [
   { title: "Unggah foto", text: `Pilih atau potret kain batik. Format JPG atau PNG, maksimal ${MAX_UPLOAD_MB} MB.` },
-  { title: "Model menandai motif", text: "YOLO11n mencari setiap area bermotif dan memberi kotak, nama motif, serta tingkat keyakinan." },
+  { title: "Model menandai motif", text: `${results.best_model} mencari setiap area bermotif dan memberi kotak, nama motif, serta tingkat keyakinan.` },
   { title: "Baca filosofinya", text: "Setiap motif yang ditemukan dilengkapi asal daerah, makna, dan kegunaannya." },
 ];
 

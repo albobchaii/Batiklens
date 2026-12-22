@@ -5,7 +5,9 @@ bounding box, nama motif, dan tingkat keyakinan, lalu dilengkapi asal daerah, ma
 
 Tugas Besar Visi Komputer 2026 · Track: **Object Detection**
 
-- Model: YOLO11n (pretrained COCO) di-fine-tune untuk 5 motif: Kawung, Megamendung, Parang, Sekarjagad, Truntum
+- Model: YOLOv8n (pretrained COCO) di-fine-tune untuk 5 motif: Kawung, Megamendung, Parang, Sekarjagad, Truntum,
+  dipilih dari perbandingan tiga model (YOLOv8n, YOLO11n, RT-DETR-L)
+- Mengenali motif pada kain, benda (tas, bantal, dompet), dan baju yang sedang dipakai
 - Inferensi berjalan **di browser** (ONNX Runtime Web), jadi foto pengguna tidak diunggah ke server
 - Situs statis Next.js, bisa di-deploy gratis ke Vercel
 
@@ -46,15 +48,21 @@ npm run lint       # cek TypeScript
 
 ## Reproduksi model
 
-1. **Dataset sumber**: Batik Image Dataset (klasifikasi, 5 motif) dari Mendeley Data.
-2. **Buat dataset deteksi sintetis v3**:
-   `python training/gen_v3.py "Batik Motif Dataset" batik_detection_v3 folder_foto_latar`
-   - Gambar 640×640 berisi 1–4 potongan motif dengan bounding box yang diketahui; 30% kain close-up memenuhi frame
-   - 20% gambar **negatif** (tanpa batik, label kosong), 60% latar memakai foto nyata (COCO)
-   - Split 70/15/15 **per gambar sumber**, jadi tidak ada gambar sumber yang sama di train dan test
-   - Hasil: 2.400 train, 450 valid, 450 test
-3. **Training**: jalankan `training/train_batik_v3.ipynb` di Google Colab (GPU T4). YOLOv8n dan YOLO11n
-   dilatih dengan pengaturan identik: imgsz 640, 100 epoch, patience 20, batch 16, seed 42.
+1. **Dataset sumber**: Batik Kawung, Megamendung, Parang, Sekarjagad, and Truntum Image Dataset (klasifikasi,
+   5 motif, 2.448 citra) dari Mendeley Data.
+2. **Buat dataset deteksi sintetis v4**:
+   `python training/gen_v4.py "Batik Motif Dataset" batik_detection_v4 folder_foto_latar person_keypoints_val2017.json folder_val2017`
+   - 3.300 gambar 640×640 (2.400 train, 450 valid, 450 test), label kotak diketahui dari posisi tempel
+   - Lima jenis gambar: kolase motif 25%, **baju dipakai** 20% (badan atas orang di foto COCO diberi motif
+     berdasarkan mask segmentasi dan titik bahu–pinggul, terang-gelap foto asli dipertahankan), **benda** 20%
+     (tas, baju, bantal, rok, selendang, dompet dengan perspektif, lipatan, bayangan), **negatif** 20% (tanpa
+     batik, label kosong), kain close-up 15%
+   - Split 70/15/15 per citra sumber dan per foto COCO, jadi tidak ada gambar sumber yang sama di train dan test
+   - Jenis tiap gambar dicatat di `<split>/modes.json` untuk evaluasi per jenis
+3. **Training**: jalankan `training/train_batik_v4.ipynb` di Google Colab (GPU T4), atau
+   `training/train_batik_v4_kaggle.ipynb` di Kaggle. Ketiga model dilatih dengan pengaturan sama: imgsz 640,
+   100 epoch, patience 20, seed 42, batch 16 (RT-DETR-L batch 8 karena memori). Checkpoint disimpan tiap epoch,
+   sehingga training bisa dilanjutkan bila sesi terputus.
 4. **Ekspor ke web**:
    ```bash
    pip install ultralytics onnx onnxruntime onnxslim
@@ -63,24 +71,37 @@ npm run lint       # cek TypeScript
    ```
    Skrip ini juga membandingkan pipeline web dengan PyTorch. Hasil untuk model saat ini: 450/450 gambar uji identik.
 
-## Hasil (test set v3, 450 gambar)
+Versi sebelumnya (`gen_v3.py`, `train_batik_v3.ipynb`) tetap disimpan untuk riwayat. Log dan grafik training v4
+ada di `training/hasil_v4/`.
 
-| Model | mAP@50 | mAP@50-95 | Precision | Recall | Parameter |
+## Hasil (test set v4, 450 gambar)
+
+| Model | mAP@50 | mAP@50-95 | Precision | Recall | Inferensi (T4) | Parameter | Ukuran |
+|---|---|---|---|---|---|---|---|
+| **YOLOv8n** (dipakai) | 0,917 | 0,877 | 0,869 | 0,905 | 4,4 ms | 3,14 jt | 6,5 MB |
+| YOLO11n | 0,914 | 0,881 | 0,902 | 0,858 | 5,3 ms | 2,61 jt | 5,5 MB |
+| RT-DETR-L | 0,942 | 0,912 | 0,920 | 0,890 | 31,6 ms | 32,82 jt | 66,2 MB |
+
+mAP@50 per jenis gambar dan jumlah gambar tanpa batik yang tetap diberi deteksi (conf 0,25):
+
+| Model | Baju dipakai | Benda | Close-up | Kolase | Negatif terdeteksi |
 |---|---|---|---|---|---|
-| YOLOv8n | 0,949 | 0,947 | 0,939 | 0,895 | 3,14 jt |
-| **YOLO11n** (dipakai) | 0,946 | 0,943 | 0,903 | 0,895 | 2,61 jt |
+| YOLOv8n | 0,778 | 0,902 | 0,953 | 0,971 | 3/90 |
+| YOLO11n | 0,748 | 0,926 | 0,917 | 0,964 | 8/90 |
+| RT-DETR-L | 0,812 | 0,950 | 0,985 | 0,980 | 10/90 |
 
-Sumber: `data/results.json`. YOLO11n dipilih karena mAP-nya setara (selisih 0,002) dengan parameter 17% lebih sedikit.
+Sumber: `data/results.json` (keluaran notebook). **Aturan pemilihan** (ditetapkan sebelum training): model harus
+≤ 5 juta parameter karena diunduh dan dijalankan di peramban; di antara kandidat dipilih mAP@50-95 tertinggi, dan
+bila selisihnya < 0,01 dipilih yang lebih cepat. RT-DETR-L paling akurat tetapi 11× lebih besar dan 7× lebih lambat,
+sehingga tidak lolos. YOLOv8n dan YOLO11n hanya berselisih 0,003, sehingga dipilih YOLOv8n yang lebih cepat; YOLOv8n
+juga paling jarang salah deteksi pada gambar tanpa batik. YOLOv8n dan YOLO11n berjalan 100 epoch; RT-DETR-L berhenti
+di epoch 50 karena early stopping (bobot terbaik di epoch 30).
 
-**v2 → v3 (efek gambar negatif)**, diukur dengan conf 0,25:
+**Riwayat dataset**: v2 → v3 menambahkan gambar negatif dan latar foto nyata (YOLO11n: gambar tanpa batik yang diberi
+deteksi turun dari 61/91 ke 2/91); v3 → v4 menambahkan batik pada benda dan baju yang dipakai orang.
 
-| Model YOLO11n | Gambar tanpa batik yang diberi deteksi (91 gambar) | mAP@50 di test v3 |
-|---|---|---|
-| dilatih v2 | 61 (67%) | 0,789 |
-| dilatih v3 | 2 (2%) | 0,946 |
-
-**Keterbatasan**: semua data uji di atas sintetis, sehingga kinerja pada foto nyata (kain terlipat, dipakai orang,
-latar ramai) bisa lebih rendah. Sekarjagad paling sulit karena tersusun dari banyak motif kecil.
+**Keterbatasan**: semua data uji di atas sintetis. Baju yang dipakai adalah kasus tersulit (mAP@50 0,75–0,81), dan
+kinerja pada foto nyata bisa lebih rendah. Sekarjagad paling sulit di antara motif karena tersusun dari banyak motif kecil.
 
 ## Deploy ke Vercel
 
@@ -91,16 +112,16 @@ pengaturan tambahan. Hasilnya situs statis; inferensi berjalan di browser pengun
 
 | Komponen | Sumber | Lisensi |
 |---|---|---|
-| Model & kode training | [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11n, YOLOv8n) | AGPL-3.0 |
+| Model & kode training | [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLOv8n, YOLO11n, RT-DETR-L) | AGPL-3.0 |
 | Letterbox & NMS di `lib/detector.ts`, `training/export_onnx.py` | Diadaptasi dari Ultralytics | AGPL-3.0 |
-| Dataset motif batik | Batik Kawung, Megamendung, Parang, Sekarjagad, and Truntum Image Dataset, Mendeley Data, https://data.mendeley.com/datasets/5hp2dg7n3m | _[lengkapi: lisensi & penulis dari halaman dataset]_ |
-| Latar foto & gambar negatif | [COCO](https://cocodataset.org) (Lin et al., 2014) | Anotasi CC BY 4.0; gambar mengikuti lisensi Flickr masing-masing |
+| Dataset motif batik | Batik Kawung, Megamendung, Parang, Sekarjagad, and Truntum Image Dataset, Mendeley Data, https://data.mendeley.com/datasets/5hp2dg7n3m M. T. D. Putra & M. F. Al Zamzami (2025), doi:10.17632/5hp2dg7n3m.1; CC BY 4.0 |
+| Latar foto, gambar negatif, orang untuk mode baju dipakai | [COCO](https://cocodataset.org) val2017 + anotasi keypoints (Lin et al., 2014) | Anotasi CC BY 4.0; gambar mengikuti lisensi Flickr masing-masing |
 | Inferensi browser | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | MIT |
 | Framework web | Next.js, React, Tailwind CSS | MIT |
 | Font | Newsreader, IBM Plex Sans, IBM Plex Mono (Google Fonts) | SIL Open Font License 1.1 |
 
 Gambar di `public/img/galeri/` berasal dari dataset Mendeley di atas. Gambar di `public/img/hero-*.jpg` adalah
-gambar uji sintetis v3 (potongan dataset Mendeley di atas foto COCO) dan keluaran model.
+gambar uji sintetis v3 (potongan dataset Mendeley di atas foto COCO) dan keluaran model yang sedang dipakai.
 
 Karena model diturunkan dari Ultralytics YOLO (AGPL-3.0), kode di repo ini juga dirilis dengan lisensi
 **AGPL-3.0** (lihat `LICENSE`).
