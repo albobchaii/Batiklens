@@ -5,6 +5,8 @@ import { ALLOWED_EXT, ALLOWED_TYPES, MAX_UPLOAD_MB } from "@/lib/config";
 import { motifs } from "@/lib/data";
 import { DetectError, detectImage, loadModel, summarize, type DetectionResult, type SummaryItem } from "@/lib/detector";
 import { drawDetections } from "@/lib/draw";
+import { canUseInPageCamera, shrinkPhoto } from "@/lib/camera";
+import CameraDialog from "./CameraDialog";
 
 type State = "awal" | "pratinjau" | "memuat" | "berhasil" | "kosong" | "error";
 
@@ -37,6 +39,7 @@ export default function DetectionTool() {
   const cameraInput = useRef<HTMLInputElement>(null);
   const dropzone = useRef<HTMLDivElement>(null);
   const [model, setModel] = useState<"memuat" | "siap" | "gagal">("memuat");
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   // Muat model sejak halaman dibuka agar deteksi pertama tidak menunggu
   const prepareModel = useCallback(() => {
@@ -60,6 +63,21 @@ export default function DetectionTool() {
     setResult(null);
     setState("pratinjau");
   }, []);
+
+  // Foto dari kamera HP diperkecil dulu agar tidak ditolak karena melebihi batas ukuran
+  async function handleCameraFile(f?: File | null) {
+    if (!f) return;
+    let photo: File = f;
+    try { photo = await shrinkPhoto(f); } catch { /* biarkan validasi biasa yang memberi pesan */ }
+    handleFile(photo);
+  }
+
+  function openCamera() {
+    if (canUseInPageCamera()) setCameraOpen(true);
+    else cameraInput.current?.click();
+  }
+
+  const closeCamera = useCallback(() => setCameraOpen(false), []);
 
   async function detect() {
     if (!file) return;
@@ -129,7 +147,7 @@ export default function DetectionTool() {
               <button type="button" className="btn-primary btn-sm" onClick={() => fileInput.current?.click()}>
                 Pilih file
               </button>
-              <button type="button" className="btn-secondary btn-sm" onClick={() => cameraInput.current?.click()}>
+              <button type="button" className="btn-secondary btn-sm" onClick={openCamera}>
                 Ambil foto
               </button>
             </div>
@@ -186,7 +204,14 @@ export default function DetectionTool() {
         )}
 
         <input ref={fileInput} type="file" className="hidden" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={(e) => handleFile(e.target.files?.[0])} />
-        <input ref={cameraInput} type="file" className="hidden" accept="image/*" capture="environment" onChange={(e) => handleFile(e.target.files?.[0])} />
+        <input ref={cameraInput} type="file" className="hidden" accept="image/*" capture="environment" onChange={(e) => handleCameraFile(e.target.files?.[0])} />
+        {cameraOpen && (
+          <CameraDialog
+            onClose={closeCamera}
+            onCapture={(f) => { setCameraOpen(false); handleFile(f); }}
+            onFallback={() => { setCameraOpen(false); cameraInput.current?.click(); }}
+          />
+        )}
       </div>
 
       {/* ---------- Panel hasil ---------- */}
